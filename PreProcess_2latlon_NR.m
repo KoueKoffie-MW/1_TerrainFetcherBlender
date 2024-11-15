@@ -103,7 +103,7 @@ title('Road Surface');
 
 
 % Define resolution
-numPoints = 1000; % Adjust as needed for resolution
+numPoints = 4000; % Adjust as needed for resolution
 
 % Create a common grid
 
@@ -179,7 +179,7 @@ zlabel('Blending Value based on Distance to Road Edge');
 title('Blending values Map');
 colorbar;
 view(2); 
-distanceMap(distanceMap > 1) = 1; % Limit the distance map to the AOI
+% distanceMap(distanceMap > 1) = 1; % Limit the distance map to the AOI
 
 combinedAltGrid_mod = ones(numPoints);
 for r = 1:numPoints
@@ -234,6 +234,6 @@ geotiffwrite(outputFileName, combinedAltGrid_mod, R);
 % Display confirmation
 disp(['GeoTIFF file written to ', outputFileName]);
 
-
+save Result_Nurnburg.mat 
 
 toc

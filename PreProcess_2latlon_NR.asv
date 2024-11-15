@@ -226,7 +226,7 @@ R = georefcells(latlim, lonlim, size(combinedAltGrid_mod), ...
 % key.GTRasterTypeGeoKey = 2;
 % key.GeographicTypeGeoKey = 4326;
 
-outputFileName = 'combined_surface.tif';
+outputFileName = 'combined_surfaceNS.tif';
 geotiffwrite(outputFileName, combinedAltGrid_mod, R);
 % geotiffwrite(outputFileName,combinedAltGrid_mod,R,'GeoKeyDirectoryTag',key) % Write the GeoTif file
 
@@ -234,6 +234,6 @@ geotiffwrite(outputFileName, combinedAltGrid_mod, R);
 % Display confirmation
 disp(['GeoTIFF file written to ', outputFileName]);
 
-
+save 
 
 toc
