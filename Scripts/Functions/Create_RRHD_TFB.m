@@ -1,30 +1,22 @@
-function Create_RRHD_TFB(direction, latitude_grid, longitude_grid,combinedAltGrid_mod,lat_i, lon_i, ele_i, lat_o, lon_o, ele_o, Nfrom_end, reduce_res, resampleFactor,trackName)
+function Create_RRHD_TFB(latitude_grid, longitude_grid,z_incenter,lat_i, lon_i, ele_i, lat_o, lon_o, ele_o, Nfrom_end, reduce_res, resampleFactor,trackName)
     % Initialize adjustments
     y_adj = 0;
     x_adj = 0;
 
     % origin = [lat_i(1), lon_i(1), ele_i(1)];
-    origin = [(max(lat_i)+min(lat_i))/2,(max(lon_i)+min(lon_i))/2,((combinedAltGrid_mod(length(combinedAltGrid_mod)/2,length(combinedAltGrid_mod)/2)))*0];
+    origin = [(max(lat_i)+min(lat_i))/2,(max(lon_i)+min(lon_i))/2,z_incenter];
     % Convert latitude, longitude, and elevation to local x, y, z coordinates
     [x_i, y_i, z_i] = latlon2local(lat_i, lon_i, ele_i,origin);
     [x_o, y_o, z_o] = latlon2local(lat_o, lon_o, ele_o,origin);
-    % z_i = z_i -min(min(combinedAltGrid_mod));
-    % z_o = z_o -min(min(combinedAltGrid_mod));
     x_opt = (x_i+x_o)/2;
     y_opt = (y_i+y_o)/2;
     z_opt = (z_i+z_o)/2;
 
-    % Adjust based on direction
-    if direction == "anti-clockwise"
+    % Adjust to align centers
         lftBndry = [x_i(1:end-Nfrom_end)' - x_adj, y_i(1:end-Nfrom_end)' - y_adj, z_i(1:end-Nfrom_end)'];
         ctrBndry = [x_opt(1:end-Nfrom_end)' - x_adj, y_opt(1:end-Nfrom_end)' - y_adj, z_opt(1:end-Nfrom_end)'];
         rgtBndry = [x_o(1:end-Nfrom_end)' - x_adj, y_o(1:end-Nfrom_end)' - y_adj, z_o(1:end-Nfrom_end)'];
-    else
-        rgtBndry = [x_i(1:end-Nfrom_end)' - x_adj, y_i(1:end-Nfrom_end)' - y_adj, z_i(1:end-Nfrom_end)'];
-        ctrBndry = [x_opt(1:end-Nfrom_end)' - x_adj, y_opt(1:end-Nfrom_end)' - y_adj, z_opt(1:end-Nfrom_end)'];
-        lftBndry = [x_o(1:end-Nfrom_end)' - x_adj, y_o(1:end-Nfrom_end)' - y_adj, z_o(1:end-Nfrom_end)'];
-    end
-
+    
     % Resample if necessary
     if reduce_res
         indices_orig = 1:size(lftBndry, 1);
