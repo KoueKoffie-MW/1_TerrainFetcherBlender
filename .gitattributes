@@ -1,3 +1,14 @@
+# Presentations
+*.pptx binary
+
+# MATLAB & Simulink
+*.mat binary
+*.slx binary
+# Project Outputs & Data
+*.tif binary
+*.zip binary
+*.kmz binary
+*.crg binary
 *.tif filter=lfs diff=lfs merge=lfs -text
 *.mat filter=lfs diff=lfs merge=lfs -text
 *.slx filter=lfs diff=lfs merge=lfs -text

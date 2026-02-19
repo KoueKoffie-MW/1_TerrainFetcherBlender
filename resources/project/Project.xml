@@ -1,2 +1,327 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<Info MetadataType="fixedPathV2"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<project MetadataType="monolithic">
+    <Categories Location="Root">
+        <Category Location="FileClassCategory">
+            <Info DataType="None" Name="Classification" ReadOnly="1" SingleValued="1"/>
+            <Label Location="artifact">
+                <Info Name="Artifact" ReadOnly="READ_ONLY"/>
+            </Label>
+            <Label Location="convenience">
+                <Info Name="Convenience" ReadOnly="READ_ONLY"/>
+            </Label>
+            <Label Location="derived">
+                <Info Name="Derived" ReadOnly="READ_ONLY"/>
+            </Label>
+            <Label Location="design">
+                <Info Name="Design" ReadOnly="READ_ONLY"/>
+            </Label>
+            <Label Location="none">
+                <Info Name="None" ReadOnly="READ_ONLY"/>
+            </Label>
+            <Label Location="other">
+                <Info Name="Other" ReadOnly="READ_ONLY"/>
+            </Label>
+            <Label Location="test">
+                <Info Name="Test" ReadOnly="READ_ONLY"/>
+            </Label>
+        </Category>
+    </Categories>
+    <EntryPoints Location="Root">
+        <EntryPoint Location="0162a057-e117-4589-8a78-8b6c64da3079">
+            <Info File="Scripts/Fetch_and_Blend_DEM_Modular.m" GroupUUID="" Icon="" Name="Fetch_and_Blend_DEM_Modular" Type="Basic" Visible="1"/>
+        </EntryPoint>
+    </EntryPoints>
+    <Files Location="Root">
+        <File Location=".gitattributes">
+            <Info/>
+        </File>
+        <File Location="DATA">
+            <Info/>
+            <DIR_SIGNIFIER Location="1">
+                <Info/>
+            </DIR_SIGNIFIER>
+            <File Location="CRG_Pikes_Peak.crg">
+                <Info/>
+            </File>
+            <File Location="CRG_Pikes_Peak_dat.mat">
+                <Info>
+                    <Category UUID="FileClassCategory">
+                        <Label UUID="design"/>
+                    </Category>
+                </Info>
+            </File>
+            <File Location="FSG - Inner.kml">
+                <Info/>
+            </File>
+            <File Location="FSG - Outer.kml">
+                <Info/>
+            </File>
+            <File Location="Hockenheim ring - Inner.kml">
+                <Info/>
+            </File>
+            <File Location="Hockenheim ring - Outer.kml">
+                <Info/>
+            </File>
+            <File Location="InjeSpeedum - Inner.kml">
+                <Info/>
+            </File>
+            <File Location="InjeSpeedum - Outer.kml">
+                <Info/>
+            </File>
+            <File Location="Kayalami - Inner.kml">
+                <Info/>
+            </File>
+            <File Location="Kayalami - Outer.kml">
+                <Info/>
+            </File>
+            <File Location="MRC-Inner.kml">
+                <Info/>
+            </File>
+            <File Location="MRC-Outer.kml">
+                <Info/>
+            </File>
+            <File Location="Mallory park - Inner.kml">
+                <Info/>
+            </File>
+            <File Location="Mallory park - Outer.kml">
+                <Info/>
+            </File>
+            <File Location="Monza - Inner.kml">
+                <Info/>
+            </File>
+            <File Location="Monza - Outer.kml">
+                <Info/>
+            </File>
+            <File Location="Nordschleife-inner.kml">
+                <Info/>
+            </File>
+            <File Location="Nordschleife-outer.kml">
+                <Info/>
+            </File>
+            <File Location="Nordschleife_Track.mat">
+                <Info>
+                    <Category UUID="FileClassCategory">
+                        <Label UUID="design"/>
+                    </Category>
+                </Info>
+            </File>
+            <File Location="Silverstone - Inner.kml">
+                <Info/>
+            </File>
+            <File Location="Silverstone - Outer.kml">
+                <Info/>
+            </File>
+            <File Location="Spa - Inner.kml">
+                <Info/>
+            </File>
+            <File Location="Spa - Outer.kml">
+                <Info/>
+            </File>
+            <File Location="THWestTrackBounds3dInterpFixed.mat">
+                <Info>
+                    <Category UUID="FileClassCategory">
+                        <Label UUID="design"/>
+                    </Category>
+                </Info>
+            </File>
+            <File Location="THWestTrackBounds3dInterpFixed_LatLon.mat">
+                <Info>
+                    <Category UUID="FileClassCategory">
+                        <Label UUID="design"/>
+                    </Category>
+                </Info>
+            </File>
+            <File Location="ThunderHill-inner.kml">
+                <Info/>
+            </File>
+            <File Location="ThunderHill-outer.kml">
+                <Info/>
+            </File>
+            <File Location="Thunderhills_1and4.kmz">
+                <Info/>
+            </File>
+            <File Location="Yeongam - Inner.kml">
+                <Info/>
+            </File>
+            <File Location="Yeongam - Outer.kml">
+                <Info/>
+            </File>
+        </File>
+        <File Location="Models">
+            <Info/>
+            <DIR_SIGNIFIER Location="1">
+                <Info/>
+            </DIR_SIGNIFIER>
+            <File Location="Preview_Modular.slx">
+                <Info>
+                    <Category UUID="FileClassCategory">
+                        <Label UUID="design"/>
+                    </Category>
+                </Info>
+            </File>
+        </File>
+        <File Location="Output">
+            <Info/>
+            <DIR_SIGNIFIER Location="1">
+                <Info/>
+            </DIR_SIGNIFIER>
+        </File>
+        <File Location="README.md">
+            <Info/>
+        </File>
+        <File Location="Scripts">
+            <Info/>
+            <DIR_SIGNIFIER Location="1">
+                <Info/>
+            </DIR_SIGNIFIER>
+            <File Location="Fetch_and_Blend_DEM_Modular.m">
+                <Info>
+                    <Category UUID="FileClassCategory">
+                        <Label UUID="design"/>
+                    </Category>
+                </Info>
+            </File>
+            <File Location="Functions">
+                <Info/>
+                <DIR_SIGNIFIER Location="1">
+                    <Info/>
+                </DIR_SIGNIFIER>
+                <File Location="Create_RRHD_TFB.m">
+                    <Info>
+                        <Category UUID="FileClassCategory">
+                            <Label UUID="design"/>
+                        </Category>
+                    </Info>
+                </File>
+                <File Location="Create_RRHD_TFB_circuit.m">
+                    <Info>
+                        <Category UUID="FileClassCategory">
+                            <Label UUID="design"/>
+                        </Category>
+                    </Info>
+                </File>
+                <File Location="ReadKML.m">
+                    <Info>
+                        <Category UUID="FileClassCategory">
+                            <Label UUID="design"/>
+                        </Category>
+                    </Info>
+                </File>
+                <File Location="convertToLocalCoordinates.m">
+                    <Info>
+                        <Category UUID="FileClassCategory">
+                            <Label UUID="design"/>
+                        </Category>
+                    </Info>
+                </File>
+                <File Location="createBlendedSurface.m">
+                    <Info>
+                        <Category UUID="FileClassCategory">
+                            <Label UUID="design"/>
+                        </Category>
+                    </Info>
+                </File>
+                <File Location="exportAllOutputs.m">
+                    <Info>
+                        <Category UUID="FileClassCategory">
+                            <Label UUID="design"/>
+                        </Category>
+                    </Info>
+                </File>
+                <File Location="loadAndPrepareTrack.m">
+                    <Info>
+                        <Category UUID="FileClassCategory">
+                            <Label UUID="design"/>
+                        </Category>
+                    </Info>
+                </File>
+                <File Location="plotDistanceMap.m">
+                    <Info>
+                        <Category UUID="FileClassCategory">
+                            <Label UUID="design"/>
+                        </Category>
+                    </Info>
+                </File>
+                <File Location="plotElevTile.m">
+                    <Info>
+                        <Category UUID="FileClassCategory">
+                            <Label UUID="design"/>
+                        </Category>
+                    </Info>
+                </File>
+                <File Location="plotFinalResults.m">
+                    <Info>
+                        <Category UUID="FileClassCategory">
+                            <Label UUID="design"/>
+                        </Category>
+                    </Info>
+                </File>
+                <File Location="plotTerrain.m">
+                    <Info>
+                        <Category UUID="FileClassCategory">
+                            <Label UUID="design"/>
+                        </Category>
+                    </Info>
+                </File>
+                <File Location="plotTrackBoundaries.m">
+                    <Info>
+                        <Category UUID="FileClassCategory">
+                            <Label UUID="design"/>
+                        </Category>
+                    </Info>
+                </File>
+                <File Location="prepareTerrainData.m">
+                    <Info>
+                        <Category UUID="FileClassCategory">
+                            <Label UUID="design"/>
+                        </Category>
+                    </Info>
+                </File>
+                <File Location="readhgt_srtm_index.txt">
+                    <Info/>
+                </File>
+                <File Location="getSRTM.m">
+                    <Info>
+                        <Category UUID="FileClassCategory">
+                            <Label UUID="design"/>
+                        </Category>
+                    </Info>
+                </File>
+            </File>
+        </File>
+        <File Location=".gitignore">
+            <Info/>
+        </File>
+    </Files>
+    <Info Location="ProjectData">
+        <Info Name="Terrain_fetcher_blender"/>
+    </Info>
+    <ProjectPath Location="Root">
+        <Reference Location="04df22ba-dfce-4a86-a7f9-5c08c11bbc29">
+            <Info Ref="" Type="Relative"/>
+        </Reference>
+        <Reference Location="54a1813a-0db3-47b8-ab82-1a8ea0d6c75c">
+            <Info Ref="Output" Type="Relative"/>
+        </Reference>
+        <Reference Location="5e6042ee-e3ef-46f5-9896-1202fa03adb6">
+            <Info Ref="Scripts/Functions" Type="Relative"/>
+        </Reference>
+        <Reference Location="78db85a0-7a61-4083-a0da-bdfef9427c6a">
+            <Info Ref="DATA" Type="Relative"/>
+        </Reference>
+        <Reference Location="83f111dc-95b8-4e82-b958-a2492303be2e">
+            <Info Ref="Scripts" Type="Relative"/>
+        </Reference>
+        <Reference Location="8af0c4d1-9316-4af2-be09-96a46b6f12be">
+            <Info Ref="Models" Type="Relative"/>
+        </Reference>
+    </ProjectPath>
+    <WorkingFolders Location="Root">
+        <Reference Location="SimulinkCacheFolder">
+            <Info Ref="work" Type="Relative"/>
+        </Reference>
+        <Reference Location="SimulinkCodeGenFolder">
+            <Info Ref="work" Type="Relative"/>
+        </Reference>
+    </WorkingFolders>
+</project>

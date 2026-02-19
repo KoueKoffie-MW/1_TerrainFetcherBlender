@@ -1,0 +1,14 @@
+##TODO ##
+
+( ) Check https://www.opendem.info/opendtm_de_download.html For higher detailed DEM Data in Germany 
+(X) UPDATE PROJECT add Simulink model open Simulink model at end of running
+(X) Make the Grids non-square 
+(X) Split RRHD into 3 pieces so import into RR automatically creates a closed surface
+( ) Add road markings to the roads for RRHD - Chicanes? Edges?
+(X) Make the filenames automatically derived from the input filenames
+(X) Convert to function(s)
+(X) Fix ABS en Rel
+(X) Fix Track Upsampling - Look at how it is done in KMZ_input.m and
+(X) Add splines for visualization of the track in SSMB-GS
+( ) Add a SL3D Road.road version of the track
+( ) Add a SL3D Gridded surface version of the terrain
