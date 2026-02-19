@@ -166,9 +166,6 @@
                 <Info/>
             </DIR_SIGNIFIER>
         </File>
-        <File Location="README.md">
-            <Info/>
-        </File>
         <File Location="Scripts">
             <Info/>
             <DIR_SIGNIFIER Location="1">
@@ -290,6 +287,15 @@
             </File>
         </File>
         <File Location=".gitignore">
+            <Info/>
+        </File>
+        <File Location="README.md">
+            <Info/>
+        </File>
+        <File Location="PROMO-TFB_ Automated Terrain Generation for Vehicle Simulations.pptx">
+            <Info/>
+        </File>
+        <File Location="TerrainFetcherBlender Example output.pptx">
             <Info/>
         </File>
     </Files>
