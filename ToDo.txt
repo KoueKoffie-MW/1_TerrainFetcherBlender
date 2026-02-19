@@ -1,8 +1,8 @@
-##TODO ##
+## TODO ##
 
-( ) Check https://www.opendem.info/opendtm_de_download.html For higher detailed DEM Data in Germany 
+( ) Check https://www.opendem.info/opendtm_de_download.html For higher detailed DEM Data in Germany
 (X) UPDATE PROJECT add Simulink model open Simulink model at end of running
-(X) Make the Grids non-square 
+(X) Make the Grids non-square
 (X) Split RRHD into 3 pieces so import into RR automatically creates a closed surface
 ( ) Add road markings to the roads for RRHD - Chicanes? Edges?
 (X) Make the filenames automatically derived from the input filenames
@@ -12,3 +12,14 @@
 (X) Add splines for visualization of the track in SSMB-GS
 ( ) Add a SL3D Road.road version of the track
 ( ) Add a SL3D Gridded surface version of the terrain
+
+## REFACTORING ##
+( ) Consolidate RRHD export functions: Merge Create_RRHD_TFB and Create_RRHD_TFB_circuit into a single function using the circuit_flag to toggle segment splitting.
+( ) Eliminate redundant coordinate transformations: Pass the pre-computed local XYZ coordinates directly to the RRHD export functions instead of re-running latlon2local.
+( ) Optimize Absolute/Relative math in convertToLocalCoordinates: Run latlon2local and fit() exactly once using the absolute origin. Calculate relative Z coordinates mathematically (zUp_abs - combined.origin_z) instead of recalculating the geodetic projection twice.
+
+## CLEANUP & COMMENTING ##
+( ) Standardize function documentation headers (purpose, INPUTS, OUTPUTS) universally across all custom functions (e.g., ReadKML, Create_RRHD, plotting functions).
+( ) Expand double-percent (%%) "section" commenting to larger functions like getSRTM to improve navigability.
+( ) Clean up "dead" debug code (e.g., commented-out disp() statements in ReadKML, unused geographic boundary assignments in RRHD exports).
+( ) Standardize inline variable definitions by explicitly stating units (meters, degrees, percentages) for all configuration parameters.
