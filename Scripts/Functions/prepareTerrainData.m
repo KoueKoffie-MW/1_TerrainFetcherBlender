@@ -26,8 +26,7 @@ cd(config.outputFolder);
 Elev = getSRTM([floor(latLims(1)), ceil(latLims(2)), floor(lonLims(1)), ceil(lonLims(2))]);
 cd(currentDir);
 
-% Replace invalid elevation data with NaN
-% Elev.z(Elev.z <= 0) = NaN;
+% Plot raw elevation tile (with Holes fixed)
 if config.Plots_Intermediate == 1
 plotElevTile(Elev);
 end

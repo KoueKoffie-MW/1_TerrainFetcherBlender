@@ -53,8 +53,20 @@ else
     
     % Interpolate the road surface onto the common terrain grid
     roadAltOnTerrainGrid = griddata(track.roadLonGrid, track.roadLatGrid, track.roadAltGrid, terrain.commonLonGrid, terrain.commonLatGrid, 'nearest');
-    figure
-    surf(roadAltOnTerrainGrid)
+    
+    %Visualize the Road altitude on the terrain grid
+    if config.Plots_Intermediate
+        figure
+        surf(roadAltOnTerrainGrid, 'EdgeColor', 'none') 
+        colorbar;
+        view(3);
+        xlabel('Longitude');
+        ylabel('Latitude');
+        zlabel('Elevation');
+        title('Road altitude on the terrain grid');
+        view(2)
+    end
+    
     
     % Define the road and buffer areas for blending
     roadBoundaryLon = [flip(track.lon_L_resampled(:)); NaN; track.lon_R_resampled(:)];
