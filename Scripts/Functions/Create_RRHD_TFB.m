@@ -1,13 +1,23 @@
-function Create_RRHD_TFB(latitude_grid, longitude_grid,z_incenter,lat_i, lon_i, ele_i, lat_o, lon_o, ele_o, Nfrom_end, reduce_res, resampleFactor,trackName)
+function Create_RRHD_TFB(latitude_grid, longitude_grid, x_i, y_i, z_i, x_o, y_o, z_o, Nfrom_end, reduce_res, resampleFactor,trackName)
+    arguments
+        latitude_grid double
+        longitude_grid double
+        x_i double
+        y_i double
+        z_i double
+        x_o double
+        y_o double
+        z_o double
+        Nfrom_end (1,1) double
+        reduce_res (1,1) logical
+        resampleFactor (1,1) double
+        trackName (1,:) char
+    end
+
     % Initialize adjustments
     y_adj = 0;
     x_adj = 0;
 
-    % origin = [lat_i(1), lon_i(1), ele_i(1)];
-    origin = [(max(lat_i)+min(lat_i))/2,(max(lon_i)+min(lon_i))/2,z_incenter];
-    % Convert latitude, longitude, and elevation to local x, y, z coordinates
-    [x_i, y_i, z_i] = latlon2local(lat_i, lon_i, ele_i,origin);
-    [x_o, y_o, z_o] = latlon2local(lat_o, lon_o, ele_o,origin);
     x_opt = (x_i+x_o)/2;
     y_opt = (y_i+y_o)/2;
     z_opt = (z_i+z_o)/2;
@@ -48,7 +58,6 @@ function Create_RRHD_TFB(latitude_grid, longitude_grid,z_incenter,lat_i, lon_i, 
 
     % Define lane markings
     solidWhiteAsset = roadrunner.hdmap.RelativeAssetPath(AssetPath = "Assets/Markings/SolidSingleWhite.rrlms");
-    doubleYellowAsset = roadrunner.hdmap.RelativeAssetPath(AssetPath = "Assets/Markings/SolidDoubleYellow.rrlms");
 
     rrMap.LaneMarkings(1, 1) = roadrunner.hdmap.LaneMarking();
     [rrMap.LaneMarkings.ID] = deal("SolidWhite");
@@ -60,10 +69,7 @@ function Create_RRHD_TFB(latitude_grid, longitude_grid,z_incenter,lat_i, lon_i, 
     markingAttribSW = roadrunner.hdmap.ParametricAttribution(MarkingReference = markingRefSW, Span = markingSpan);
     [rrMap.LaneBoundaries.ParametricAttributes] = deal(markingAttribSW, markingAttribSW);
 
-    % Set geographic bounds and reference
-    geoBounds = [min([ctrBndry; rgtBndry; lftBndry]); max([ctrBndry; rgtBndry; lftBndry])];
-    % rrMap.GeographicBoundary = geoBounds;
-
+    % Set geographic reference
     rrMap.GeoReference = [(max(max(latitude_grid) + min(min(latitude_grid)))) / 2, ...
                           (max(max(longitude_grid) + min(min(longitude_grid)))) / 2]';
 
@@ -71,7 +77,6 @@ function Create_RRHD_TFB(latitude_grid, longitude_grid,z_incenter,lat_i, lon_i, 
     name = sprintf('%s', trackName);
     filename = strcat(name, '.rrhd');
     
-
     % Write the map to a file
     write(rrMap, filename);
     

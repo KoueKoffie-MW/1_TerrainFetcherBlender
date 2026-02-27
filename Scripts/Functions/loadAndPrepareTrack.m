@@ -9,6 +9,18 @@ function [track, config] = loadAndPrepareTrack(config)
 %       track  - Structure containing track data (lat, lon, alt, distance).
 %       config - Updated configuration with track-specific details.
 
+    arguments
+        config (1,1) TFBConfig
+    end
+
+    % Verify KML files exist before trying to read them
+    if exist(config.LeftBoundryKML, 'file') ~= 2
+        error('TFB:FileNotFound', 'Left boundary KML file not found on the MATLAB path: %s', config.LeftBoundryKML);
+    end
+    if exist(config.RightBoundryKML, 'file') ~= 2
+        error('TFB:FileNotFound', 'Right boundary KML file not found on the MATLAB path: %s', config.RightBoundryKML);
+    end
+
 % Read data from the KML files
 [track.lat_L, track.lon_L, track.alt_L] = ReadKML(config.LeftBoundryKML);
 [track.lat_R, track.lon_R, track.alt_R] = ReadKML(config.RightBoundryKML);

@@ -14,23 +14,19 @@ function [latitudes, longitudes, altitudes] = ReadKML(filename)
     startIndex = strfind(fileContent, startTag);
     endIndex = strfind(fileContent, endTag);
     
-    % Loop through each pair of start and end indices
     for i = 1:length(startIndex)
         % Extract the coordinates string between the tags
         coordinatesText = fileContent(startIndex(i) + length(startTag):endIndex(i) - 1);
         
-        % Split the coordinates text into individual coordinate strings
-        coordinateStrings = strsplit(strtrim(coordinatesText));
+        % Vectorize the coordinate extraction using sscanf
+        data = sscanf(coordinatesText, '%f,%f,%f');
         
-        % Process each coordinate string
-        for j = 1:length(coordinateStrings)
-            coord = str2double(strsplit(coordinateStrings{j}, ','));
-            if length(coord) == 3
-                longitudes(end+1) = coord(1); %#ok<*AGROW>
-                latitudes(end+1) = coord(2);
-                altitudes(end+1) = coord(3);
-            end
-        end
+        % Reshape the data into 3 columns (lon, lat, alt)
+        data = reshape(data, 3, []);
+        
+        longitudes = [longitudes, data(1, :)]; %#ok<AGROW>
+        latitudes = [latitudes, data(2, :)];
+        altitudes = [altitudes, data(3, :)];
     end
 end
 

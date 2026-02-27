@@ -10,10 +10,16 @@ tic;
 disp('Step 1: Initializing configuration...');
 config = getTFBConfig();
 
+% Ensure the output folder exists
+if ~exist(config.outputFolder, 'dir')
+    mkdir(config.outputFolder);
+end
+
 %% 2. Load and Prepare Track
 % =========================================================================
-disp('Step 2: Loading KML files and preparing the track...');
-[track, config] = loadAndPrepareTrack(config);
+try
+    disp('Step 2: Loading KML files and preparing the track...');
+    [track, config] = loadAndPrepareTrack(config);
 
 if config.Plots_Intermediate
     disp('   -> Plotting track boundaries on satellite map...');
@@ -62,12 +68,30 @@ if config.Plots_End
 end
 
 % Open and run Simulink model
+disp('Pushing variables to Base Workspace for Simulink...');
+assignin('base', 'LUT_BreakPoint1', local.x_Grid_Vector);
+assignin('base', 'LUT_BreakPoint2', local.y_Grid_Vector);
+assignin('base', 'LUT_TableData_abs', local.zGrid_abs');
+assignin('base', 'LUT_TableData_rel', local.zGrid_rel');
+assignin('base', 'GS_x', local.x_Grid_Vector);
+assignin('base', 'GS_y', local.y_Grid_Vector);
+assignin('base', 'GS_z_abs', local.zGrid_abs');
+assignin('base', 'GS_z_rel', local.zGrid_rel');
+assignin('base', 'config', config);
+
 disp('Opening Simulink model...');
 try
     open(config.simulinkModel);
     % out = sim(config.simulinkModel); % Uncomment to run automatically
 catch
     warning('Could not find or open the Simulink model.');
+end
+
+catch ME
+    fprintf(2, '\nERROR ENCOUNTERED DURING PROCESSING:\n');
+    fprintf(2, 'Identifier: %s\n', ME.identifier);
+    fprintf(2, 'Message: %s\n', ME.message);
+    rethrow(ME);
 end
 
 disp('Processing complete.');

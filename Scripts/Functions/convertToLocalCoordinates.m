@@ -10,6 +10,13 @@ function local = convertToLocalCoordinates(combined, track, config, terrain)
 %   OUTPUTS:
 %       local    - Structure with data in local coordinates (x, y, z).
 
+    arguments
+        combined struct
+        track struct
+        config (1,1) TFBConfig
+        terrain struct
+    end
+    
 % Define origins for absolute and relative height conversions
 origin_rel = combined.origin;
 origin_abs = [combined.origin(1:2), 0]; % Absolute height relative to WGS84 ellipsoid (z=0)
@@ -34,15 +41,16 @@ origin_abs = [combined.origin(1:2), 0]; % Absolute height relative to WGS84 elli
 [xData, yData, zData_rel] = prepareSurfaceData(local.xEast, local.yNorth, local.zUp_rel);
 [~, ~, zData_abs] = prepareSurfaceData(local.xEast, local.yNorth, local.zUp_abs);
 
-fit_rel = fit([xData, yData], zData_rel, 'linearinterp', 'ExtrapolationMethod', 'linear', 'Normalize', 'on');
-fit_abs = fit([xData, yData], zData_abs, 'linearinterp', 'ExtrapolationMethod', 'linear', 'Normalize', 'on');
+% Create scattered interpolants matching the original linearinterp with linear extrapolation
+fit_rel = scatteredInterpolant(xData, yData, zData_rel, 'linear', 'linear');
+fit_abs = scatteredInterpolant(xData, yData, zData_abs, 'linear', 'linear');
 
 % Create the new regular grid
 local.x_Grid_Vector = linspace(min(xData), max(xData), size(local.xEast, 2));
 local.y_Grid_Vector = linspace(min(yData), max(yData), size(local.yNorth, 1));
 [local.xGrid, local.yGrid] = meshgrid(local.x_Grid_Vector, local.y_Grid_Vector);
 
-% Sample the fits at the new grid points
+% Sample the interpolants at the new grid points
 local.zGrid_rel = fit_rel(local.xGrid, local.yGrid);
 local.zGrid_abs = fit_abs(local.xGrid, local.yGrid);
 
@@ -57,17 +65,18 @@ fprintf('Final local grid resolution: x = %.2f m, y = %.2f m.\n', x_resolution, 
 [xData, yData, zData_rel] = prepareSurfaceData(local.xEastO, local.yNorthO, local.zUp_relO);
 [~, ~, zData_abs] = prepareSurfaceData(local.xEastO, local.yNorthO, local.zUp_absO);
 
-fit_rel = fit([xData, yData], zData_rel, 'linearinterp', 'ExtrapolationMethod', 'linear', 'Normalize', 'on');
-fit_abs = fit([xData, yData], zData_abs, 'linearinterp', 'ExtrapolationMethod', 'linear', 'Normalize', 'on');
+% Create scattered interpolants matching the original linearinterp with linear extrapolation
+fit_relO = scatteredInterpolant(xData, yData, zData_rel, 'linear', 'linear');
+fit_absO = scatteredInterpolant(xData, yData, zData_abs, 'linear', 'linear');
 
 % Create the new regular grid
 local.x_Grid_VectorO = linspace(min(xData), max(xData), size(local.xEast, 2));
 local.y_Grid_VectorO = linspace(min(yData), max(yData), size(local.yNorth, 1));
 [local.xGridO, local.yGridO] = meshgrid(local.x_Grid_Vector, local.y_Grid_Vector);
 
-% Sample the fits at the new grid points
-local.zGrid_relO = fit_rel(local.xGrid, local.yGrid);
-local.zGrid_absO = fit_abs(local.xGrid, local.yGrid);
+% Sample the interpolants at the new grid points
+local.zGrid_relO = fit_relO(local.xGridO, local.yGridO);
+local.zGrid_absO = fit_absO(local.xGridO, local.yGridO);
 
 
 local.splineL_abs = [local.xEast_L(1:end-1)' local.yNorth_L(1:end-1)' local.zUp_abs_L(1:end-1)'];

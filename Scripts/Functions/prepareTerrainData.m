@@ -8,6 +8,11 @@ function [terrain, Elev] = prepareTerrainData(track, config)
 %   OUTPUTS:
 %       terrain - Structure containing the terrain grid (lat, lon, alt).
 
+    arguments
+        track struct
+        config (1,1) TFBConfig
+    end
+
 % Define the latitude and longitude bounds for the area of interest
 latMin_track = min([track.lat_L track.lat_R]);
 latMax_track = max([track.lat_L track.lat_R]);

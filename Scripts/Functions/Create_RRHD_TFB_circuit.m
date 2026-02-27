@@ -1,20 +1,43 @@
-function Create_RRHD_TFB_circuit(latitude_grid, longitude_grid, z_incenter, lat_i, lon_i, ele_i, lat_o, lon_o, ele_o, Nfrom_end, reduce_res, resampleFactor, trackName)
+function Create_RRHD_TFB_circuit(latitude_grid, longitude_grid, x_i, y_i, z_i, x_o, y_o, z_o, Nfrom_end, reduce_res, resampleFactor, trackName)
+    arguments
+        latitude_grid double
+        longitude_grid double
+        x_i double
+        y_i double
+        z_i double
+        x_o double
+        y_o double
+        z_o double
+        Nfrom_end (1,1) double
+        reduce_res (1,1) logical
+        resampleFactor (1,1) double
+        trackName (1,:) char
+    end
+
     % Initialize adjustments
     y_adj = 0;
     x_adj = 0;
 
-    % Define the origin for local conversion
-    origin = [(max(lat_i) + min(lat_i)) / 2, (max(lon_i) + min(lon_i)) / 2, z_incenter];
-    
-    % Convert latitude, longitude, and elevation to local x, y, z coordinates
-    [x_i, y_i, z_i] = latlon2local(lat_i, lon_i, ele_i, origin);
-    [x_o, y_o, z_o] = latlon2local(lat_o, lon_o, ele_o, origin);
     x_opt = (x_i + x_o) / 2;
     y_opt = (y_i + y_o) / 2;
     z_opt = (z_i + z_o) / 2;
 
-    % Determine the number of points per segment
-    totalPoints = length(x_i) - Nfrom_end;
+    % Apply boundary clipping and offsets to the master segments
+    lftBndry = [x_i(1:end-Nfrom_end)' - x_adj, y_i(1:end-Nfrom_end)' - y_adj, z_i(1:end-Nfrom_end)'];
+    ctrBndry = [x_opt(1:end-Nfrom_end)' - x_adj, y_opt(1:end-Nfrom_end)' - y_adj, z_opt(1:end-Nfrom_end)'];
+    rgtBndry = [x_o(1:end-Nfrom_end)' - x_adj, y_o(1:end-Nfrom_end)' - y_adj, z_o(1:end-Nfrom_end)'];
+
+    % Resample master arrays before splitting if necessary
+    if reduce_res
+        indices_orig = 1:size(lftBndry, 1);
+        indices_resampled = 1:resampleFactor:size(lftBndry, 1);
+        lftBndry = interp1(indices_orig, lftBndry, indices_resampled);
+        ctrBndry = interp1(indices_orig, ctrBndry, indices_resampled);
+        rgtBndry = interp1(indices_orig, rgtBndry, indices_resampled);
+    end
+
+    % Determine the number of points per segment based on resampled data
+    totalPoints = size(lftBndry, 1);
     segmentLength = floor(totalPoints / 3);
     
     % Split the boundaries into three segments
@@ -32,19 +55,10 @@ function Create_RRHD_TFB_circuit(latitude_grid, longitude_grid, z_incenter, lat_
         % Get the indices for the current segment
         indices = segments{k};
         
-        % Extract the segment boundaries
-        lftSeg = [x_i(indices)' - x_adj, y_i(indices)' - y_adj, z_i(indices)'];
-        ctrSeg = [x_opt(indices)' - x_adj, y_opt(indices)' - y_adj, z_opt(indices)'];
-        rgtSeg = [x_o(indices)' - x_adj, y_o(indices)' - y_adj, z_o(indices)'];
-
-        % Resample if necessary
-        if reduce_res
-            indices_orig = 1:size(lftSeg, 1);
-            indices_resampled = 1:resampleFactor:size(lftSeg, 1);
-            lftSeg = interp1(indices_orig, lftSeg, indices_resampled);
-            ctrSeg = interp1(indices_orig, ctrSeg, indices_resampled);
-            rgtSeg = interp1(indices_orig, rgtSeg, indices_resampled);
-        end
+        % Extract the segment boundaries directly from the resampled global arrays
+        lftSeg = lftBndry(indices, :);
+        ctrSeg = ctrBndry(indices, :);
+        rgtSeg = rgtBndry(indices, :);
 
         % Define lanes and lane boundaries for each segment
         rrMap.Lanes(k, 1) = roadrunner.hdmap.Lane();
@@ -79,8 +93,7 @@ function Create_RRHD_TFB_circuit(latitude_grid, longitude_grid, z_incenter, lat_
         
     end
 
-    % Set geographic bounds and reference
-    geoBounds = [min([ctrSeg; rgtSeg; lftSeg]); max([ctrSeg; rgtSeg; lftSeg])];
+    % Set geographic reference
     rrMap.GeoReference = [(max(max(latitude_grid) + min(min(latitude_grid)))) / 2, ...
                           (max(max(longitude_grid) + min(min(longitude_grid)))) / 2]';
 

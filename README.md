@@ -10,7 +10,7 @@ The tool exports data compatible with **Simulink**, **Simscape Multibody**, and 
 * **Smart Blending:** Smoothly blends high-res track elevation (KML) with lower-res terrain data using distance mapping.  
 * **Coordinate Conversion:** Converts Lat/Lon/Alt to Local ENU (x, y, z) for simulation.  
 * **Multi-Format Export:**  
-  * **Simulink/Simscape:** .mat grid surfaces.  
+* **Simulink/Simscape Integration:** Automatically pushes .mat grid surfaces and tables directly to the Base Workspace, ready for immediate simulation.
   * **GIS:** GeoTIFF (.tif) for absolute and relative elevations.  
   * **RoadRunner:** Generates .rrhd files (supports loop closure and lane generation).  
 * **Visualization:** Automated 3D plots for terrain, track boundaries, and blend validation.
@@ -31,30 +31,32 @@ The tool exports data compatible with **Simulink**, **Simscape Multibody**, and 
 
 1. Place your Left and Right boundary KML files in the **DATA** folder.  
 2. Open **Fetch\_and\_Blend\_DEM\_Modular.m**.  
-3. Edit the **Configuration Section** at the top of the script:
+3. Edit the **Configuration** object inside **Functions/getTFBConfig.m** if needed, or pass the KML names directly when instantiating `TFBConfig`:
 
-config.LeftBoundryKML  \= 'MyTrack-Left.kml';  
-config.RightBoundryKML \= 'MyTrack-Right.kml';  
-config.outputName      \= 'MyTrack\_Project';  
-config.circuit\_flag    \= 1; % 1 \= Closed Circuit, 0 \= Point-to-Point
+```matlab
+% Example inside getTFBConfig.m
+config = TFBConfig('MyTrack-Left.kml', 'MyTrack-Right.kml');
+config.circuit_flag = 1; % 1 = Closed Circuit, 0 = Point-to-Point
+```
 
-Note: also change other settings as required, like resolution etc
-
-4. Run the script.  
-5. Check the Output/ folder for generated files.  
-6. Check the generated MATLAB Figures for a Sanity check
+4. Run **Fetch_and_Blend_DEM_Modular.m**.  
+5. The script automatically orchestrates the build and uses `assignin` to push the processed Grid Surface (GS) and Lookup Table (LUT) data straight to your MATLAB Base Workspace.
+6. The simulink model will automatically launch and is ready to run immediately. 
+7. Check the generated MATLAB Figures for a visual Sanity check.
 
 ## **📂 Project Structure**
 
 * **Fetch\_and\_Blend\_DEM\_Modular.m**: **Main entry point.** Orchestrates the entire workflow.  
 * **Functions/**:  
-  * ReadKML.m: Parses KML coordinates.  
+  * **TFBConfig.m**: The core OOP configuration class defining all track parameters and types natively.
+  * **getTFBConfig.m**: Helper function to easily yield a `TFBConfig` object.
+  * ReadKML.m: Parses KML coordinates using fast, vectorized extraction.  
   * getSRTM.m: Downloads and stitches terrain tiles.  
   * prepareTerrainData.m: Upsamples and grids the terrain.  
-  * createBlendedSurface.m: Performs the fusion of track and terrain.  
+  * createBlendedSurface.m: Fuses the high-res track with terrain using modern `scatteredInterpolant`.  
   * convertToLocalCoordinates.m: Handles WGS84 to Local Cartesian conversion.  
   * Create\_RRHD\_TFB.m: Generates RoadRunner HD Map assets.  
-  * exportAllOutputs.m: Saves final artifacts.
+  * exportAllOutputs.m: Saves final artifacts to the Output/ folder.
 
 ## **📊 Outputs**
 
@@ -70,9 +72,13 @@ The tool creates a timestamped folder inside Output/ containing:
 
 ## **📝 To-Do / Roadmap**
 
+* \[X\] Refactor configuration logic to an explicit Object-Oriented `classdef TFBConfig` for safer MPPI iteration.
+* \[ \] Create a dedicated Racing Line Optimization module.
+  * \[ \] Implement Minimum Curvature Path (MCP) geometric baseline solver.
+  * \[ \] Implement Model Predictive Path Integral (MPPI) dynamic controller node.
 * \[ \] Integration with OpenDEM for higher resolution data (Germany).  
 * \[ \] Add road markings (Chicanes, Edges) to RoadRunner export.  
-* \[ \] Create a native Simscape Multibody "Spline Track" visualization.  
+* \[X\] Create a native Simscape Multibody "Spline Track" visualization.  
 * \[ \] Create a Simulink 3D Animation (SL3D) version of the road.
 
 ## **👤 Author**

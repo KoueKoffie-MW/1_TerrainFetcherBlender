@@ -12,6 +12,12 @@ function [combined, track] = createBlendedSurface(track, terrain, config)
 %       combined - Structure with the final combined surface data.
 %       track    - Updated track structure with resampled points and elevation.
 
+    arguments
+        track struct
+        terrain struct
+        config (1,1) TFBConfig
+    end
+
 % Resample track boundaries to have the same number of points
 interpolation_method = 'linear';
 numPoints = config.numPoints_track;
@@ -52,7 +58,9 @@ else
     track.roadAltGrid = (1 - t) .* track.alt_L_resampled + t .* track.alt_R_resampled;
     
     % Interpolate the road surface onto the common terrain grid
-    roadAltOnTerrainGrid = griddata(track.roadLonGrid, track.roadLatGrid, track.roadAltGrid, terrain.commonLonGrid, terrain.commonLatGrid, 'nearest');
+    roadInterp = scatteredInterpolant(track.roadLonGrid(:), track.roadLatGrid(:), track.roadAltGrid(:), 'nearest', 'none');
+    roadAltOnTerrainGrid = roadInterp(terrain.commonLonGrid, terrain.commonLatGrid);
+
     
     %Visualize the Road altitude on the terrain grid
     if config.Plots_Intermediate
@@ -68,47 +76,35 @@ else
     end
     
     
-    % Define the road and buffer areas for blending
-    roadBoundaryLon = [flip(track.lon_L_resampled(:)); NaN; track.lon_R_resampled(:)];
-    roadBoundaryLat = [flip(track.lat_L_resampled(:)); NaN; track.lat_R_resampled(:)];
+    % Define the road polygon without NaN for inpolygon
+    roadLon = [flip(track.lon_L_resampled(:)); track.lon_R_resampled(:)];
+    roadLat = [flip(track.lat_L_resampled(:)); track.lat_R_resampled(:)];
     
-    originalPolygon = polyshape(roadBoundaryLon, roadBoundaryLat);
-    bufferedPolygon = polybuffer(originalPolygon, config.blendOffsetDist);
-    
-    % Identify points in road and buffer zones
-    gridSize = size(terrain.commonLonGrid);
-    lonVector = terrain.commonLonGrid(:);
-    latVector = terrain.commonLatGrid(:);
-    
-    inRoad = isinterior(originalPolygon, lonVector, latVector);
-    inBuffer = isinterior(bufferedPolygon, lonVector, latVector) & ~inRoad;
-    
-    % Reshape the logical vectors back into grid matrices
-    inRoad = reshape(inRoad, gridSize);
-    inBuffer = reshape(inBuffer, gridSize);
+    % Mask the road directly on the terrain grid
+    disp('Creating road mask using inpolygon...');
+    inRoad = inpolygon(terrain.commonLonGrid, terrain.commonLatGrid, roadLon, roadLat);
 
     % --- Start of distance-based blending logic ---
-    disp('Calculating distance map for smooth blending...');
+    disp('Calculating distance map using bwdist for smooth blending...');
     
-    % Create complex number representations for efficient distance calculation
-    roadBoundaryImag = roadBoundaryLon + 1i * roadBoundaryLat;
-    commonImagGrid = terrain.commonLonGrid + 1i * terrain.commonLatGrid;
+    % Compute Euclidean distance from the road mask in pixels
+    distPixels = bwdist(inRoad);
     
-    % Initialize distance map and find points in the buffer zone
-    distanceMap = zeros(gridSize);
-    bufferIndices = find(inBuffer);
-
-    % Loop only over the buffer points to calculate a blending weight
-    for i = 1:length(bufferIndices)
-        idx = bufferIndices(i);
-        % Calculate min distance from the grid point to the road boundary
-        dist = min(abs(commonImagGrid(idx) - roadBoundaryImag));
-        % Normalize distance by the buffer size to get a weight from 0 to 1
-        distanceMap(idx) = dist / config.blendOffsetDist;
-    end
+    % Approximate distance in grid units (Degrees)
+    latRes = abs(terrain.commonLat(2) - terrain.commonLat(1));
+    lonRes = abs(terrain.commonLon(2) - terrain.commonLon(1));
+    meanRes = mean([latRes, lonRes]);
+    
+    distDegrees = distPixels * meanRes;
+    
+    % Normalize into a weight from 0 to 1
+    distanceMap = distDegrees / config.blendOffsetDist;
     
     % Clamp values to ensure weight is between 0 and 1
     distanceMap(distanceMap > 1) = 1;
+    
+    % Define the buffer zone as points outside the road but within blendOffsetDist
+    inBuffer = (distanceMap > 0) & (distanceMap < 1);
     
     % --- Visualise the distance map if requested ---
     if config.Plots_Intermediate
@@ -130,9 +126,8 @@ else
     % Fill any NaNs that might have been created during gridding
     nanIndices = isnan(combined.AltGrid);
     if any(nanIndices(:))
-       % Use nearest neighbor to fill gaps, which is more robust
-       filledGrid = griddata(terrain.commonLonGrid(~nanIndices), terrain.commonLatGrid(~nanIndices), combined.AltGrid(~nanIndices), terrain.commonLonGrid(nanIndices), terrain.commonLatGrid(nanIndices), 'nearest');
-       combined.AltGrid(nanIndices) = filledGrid;
+       % Use nearest neighbor to fill gaps, which is more robust and faster than griddata
+       combined.AltGrid = fillmissing(combined.AltGrid, 'nearest', 2);
     end
 end
 
