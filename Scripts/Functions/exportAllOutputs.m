@@ -52,15 +52,9 @@ disp('Exporting RRHD files...');
 trackName_abs = fullfile(config.outputFolder, [config.outputName, '_abs']);
 trackName_rel = fullfile(config.outputFolder, [config.outputName, '_rel']);
 
-if config.circuit_flag == 0
-    % For point-to-point tracks
-    Create_RRHD_TFB(combined.commonLatGrid, combined.commonLonGrid, local.xEast_L, local.yNorth_L, local.zUp_abs_L, local.xEast_R, local.yNorth_R, local.zUp_abs_R, 0, 0, 1, trackName_abs);
-    Create_RRHD_TFB(combined.commonLatGrid, combined.commonLonGrid, local.xEast_L, local.yNorth_L, local.zUp_rel_L, local.xEast_R, local.yNorth_R, local.zUp_rel_R, 0, 0, 1, trackName_rel);
-else
-    % For closed circuits
-    Create_RRHD_TFB_circuit(combined.commonLatGrid, combined.commonLonGrid, local.xEast_L, local.yNorth_L, local.zUp_abs_L, local.xEast_R, local.yNorth_R, local.zUp_abs_R, 0, 0, 1, trackName_abs);
-    Create_RRHD_TFB_circuit(combined.commonLatGrid, combined.commonLonGrid, local.xEast_L, local.yNorth_L, local.zUp_rel_L, local.xEast_R, local.yNorth_R, local.zUp_rel_R, 0, 0, 1, trackName_rel);
-end
+% Support for both point-to-point and closed circuits
+Create_RRHD_TFB(combined.commonLatGrid, combined.commonLonGrid, local.xEast_L, local.yNorth_L, local.zUp_abs_L, local.xEast_R, local.yNorth_R, local.zUp_abs_R, 0, 0, 1, config.circuit_flag, trackName_abs);
+Create_RRHD_TFB(combined.commonLatGrid, combined.commonLonGrid, local.xEast_L, local.yNorth_L, local.zUp_rel_L, local.xEast_R, local.yNorth_R, local.zUp_rel_R, 0, 0, 1, config.circuit_flag, trackName_rel);
 disp(['RRHD files saved to ', config.outputFolder]);
 
 end

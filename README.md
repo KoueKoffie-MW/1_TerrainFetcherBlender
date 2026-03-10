@@ -2,9 +2,6 @@
 
 **Terrain Fetcher & Blender** is a modular MATLAB tool designed to generate high-fidelity 3D terrain surfaces for vehicle simulations. It automates the process of fetching SRTM elevation data and blending it with high-resolution GPS track data (KML).
 
-> [!NOTE]
-> **Companion Project:** This module is Part 1 of the DIL Refactoring Workspace. Once the 3D terrain is generated here, it feeds directly into the [**Dynamic Racing Line Solver**](../2_DynamicRacingLineSolver) to compute theoretical 3D optimal racing lines and dynamic vehicle speed profiles.
-
 The tool exports data compatible with **Simulink**, **Simscape Multibody**, and **RoadRunner (and Unreal)**.
 
 ## **🚀 Key Features**
@@ -75,10 +72,12 @@ The tool creates a timestamped folder inside Output/ containing:
 
 ## **📝 To-Do / Roadmap**
 
-* [X] Refactor configuration logic to an explicit Object-Oriented `classdef TFBConfig` for safer MPPI iteration.
-* [X] Create a dedicated Racing Line Optimization module (See companion project `2_DynamicRacingLineSolver`).
-* [ ] Integration with OpenDEM for higher resolution data (Germany).  
-* \[ \] Add road markings (Chicanes, Edges) to RoadRunner export.  
+* \[X\] Refactor configuration logic to an explicit Object-Oriented `classdef TFBConfig` for safer MPPI iteration.
+* \[ \] Create a dedicated Racing Line Optimization module.
+  * \[ \] Implement Minimum Curvature Path (MCP) geometric baseline solver.
+  * \[ \] Implement Model Predictive Path Integral (MPPI) dynamic controller node.
+* \[ \] Integration with OpenDEM for higher resolution data (Germany).  
+* [X] Add road markings (Chicanes, Edges) to RoadRunner export.  
 * \[X\] Create a native Simscape Multibody "Spline Track" visualization.  
 * \[ \] Create a Simulink 3D Animation (SL3D) version of the road.
 
