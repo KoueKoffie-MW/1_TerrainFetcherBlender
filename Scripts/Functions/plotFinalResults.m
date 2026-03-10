@@ -10,6 +10,7 @@ function plotFinalResults(combined, track, local)
     title('Final Blended Surface (Absolute Elevation)');
     legend;
     colorbar;
+    camlight right; camlight left; lighting gouraud;
     view(3);
     % axis equal;
     
@@ -23,6 +24,7 @@ function plotFinalResults(combined, track, local)
     title('Final Surface in Local Coordinates (Relative to Origin)');
     legend;
     colorbar;
+    camlight right; camlight left; lighting gouraud;
     view(3);
     axis equal;
 end

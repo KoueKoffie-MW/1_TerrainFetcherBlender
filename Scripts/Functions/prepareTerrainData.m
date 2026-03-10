@@ -56,15 +56,44 @@ terrain.commonLon = linspace(lonLims(1), lonLims(2), numPoints_Lon);
 terrain.commonLat = linspace(latLims(1), latLims(2), numPoints_Lat);
 [terrain.commonLonGrid, terrain.commonLatGrid] = meshgrid(terrain.commonLon, terrain.commonLat);
 
-% Upsample DEM data to the common grid using natural neighbor interpolation
-disp('Upsampling terrain data...');
-% terrain.CommonAltGrid = griddata(Elev.lon, Elev.lat, double(Elev.z), terrain.commonLonGrid, terrain.commonLatGrid, 'natural');
+% Upsample DEM data to the common grid using configured interpolation method
+disp(['Upsampling terrain data using ', config.upsampleMethod, ' interpolation...']);
 [X, Y] = meshgrid(Elev.lon, Elev.lat);
-terrain.CommonAltGrid = interp2(X, Y, double(Elev.z), terrain.commonLonGrid, terrain.commonLatGrid, 'linear');
+terrain.CommonAltGrid = interp2(X, Y, double(Elev.z), terrain.commonLonGrid, terrain.commonLatGrid, config.upsampleMethod);
+
+% Apply 2D smoothing to the upsampled grid if configured
+if config.smoothingWindow > 1
+    fprintf('Applying 2D smoothing overlay (window: %d)...', config.smoothingWindow);
+    terrain.CommonAltGrid = smoothdata2(terrain.CommonAltGrid, 'gaussian', config.smoothingWindow);
+    disp(' Done.');
+end
 
 % Report final resolution
 Lat_resolution_ArcSec = double(mixedUnits(mean(diff(terrain.commonLat))*u.degree, u.arcsec));
 Lon_resolution_ArcSec = double(mixedUnits(mean(diff(terrain.commonLon))*u.degree, u.arcsec));
 fprintf('Final terrain resolution: Lat ~%.2f arcsec, Lon ~%.2f arcsec.\n', Lat_resolution_ArcSec, Lon_resolution_ArcSec);
+
+% Plot the upsampled terrain for visual verification
+if config.Plots_Intermediate == 1
+    figure('Name', 'Terrain Preview (Upsampled)', 'NumberTitle', 'off', 'Color', 'w');
+    hold on; grid on; view(3);
+    
+    % Convert to local ENU for better visualization (temporary for plot)
+    [xGrid, yGrid, zGrid] = latlon2local(terrain.commonLatGrid, terrain.commonLonGrid, terrain.CommonAltGrid, ...
+        [mean(terrain.commonLat), mean(terrain.commonLon), mean(terrain.CommonAltGrid, 'all')]);
+    
+    axis equal
+    % Plot Terrain
+    t_surf = surf(xGrid, yGrid, zGrid, ...
+        'FaceColor', [0.3 0.5 0.3], 'EdgeColor', 'none', 'FaceAlpha', 1, 'DisplayName', 'Terrain');
+    material(t_surf, 'dull');
+    camlight left;
+    camlight right;
+    lighting gouraud;
+    
+    title('Upsampled Terrain Preview');
+    xlabel('East (m)'); ylabel('North (m)'); zlabel('Elevation (m)');
+    hold off;
+end
 
 end

@@ -43,7 +43,19 @@ GS_z_abs = local.zGrid_abs';
 GS_z_rel = local.zGrid_rel';
 outputFileName_GS = fullfile(config.outputFolder, [config.outputName, '_GS.mat']);
 save(outputFileName_GS, "GS_x", "GS_y", "GS_z_abs", "GS_z_rel");
-disp(['Simulink .mat files saved to ', config.outputFolder]);
+
+% Output geometrically matched perpendicular track boundaries for downstream racing line calculation
+lon_L_perpendicular = track.lon_L_resampled;
+lat_L_perpendicular = track.lat_L_resampled;
+alt_L_perpendicular = track.alt_L_resampled;
+lon_R_perpendicular = track.lon_R_resampled;
+lat_R_perpendicular = track.lat_R_resampled;
+alt_R_perpendicular = track.alt_R_resampled;
+outputFileName_Bounds = fullfile(config.outputFolder, 'PerpendicularTrackBounds.mat');
+save(outputFileName_Bounds, "lon_L_perpendicular", "lat_L_perpendicular", "alt_L_perpendicular", ...
+     "lon_R_perpendicular", "lat_R_perpendicular", "alt_R_perpendicular");
+
+disp(['Simulink and Track Bound .mat files saved to ', config.outputFolder]);
 
 
 %% 3. EXPORT RRHD FILES

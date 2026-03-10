@@ -42,7 +42,7 @@ local.zUp_rel_R = local.zUp_abs_R - origin_rel(3);
 [xData, yData, zData_abs] = prepareSurfaceData(local.xEast, local.yNorth, local.zUp_abs);
 
 % Create scattered interpolants matching the original linearinterp with linear extrapolation
-fit_abs = scatteredInterpolant(xData, yData, zData_abs, 'linear', 'linear');
+fit_abs = scatteredInterpolant(xData, yData, zData_abs, 'natural', 'linear');
 
 % Create the new regular grid
 local.x_Grid_Vector = linspace(min(xData), max(xData), size(local.xEast, 2));
@@ -64,7 +64,7 @@ fprintf('Final local grid resolution: x = %.2f m, y = %.2f m.\n', x_resolution, 
 [xData, yData, zData_abs] = prepareSurfaceData(local.xEastO, local.yNorthO, local.zUp_absO);
 
 % Create scattered interpolants matching the original linearinterp with linear extrapolation
-fit_absO = scatteredInterpolant(xData, yData, zData_abs, 'linear', 'linear');
+fit_absO = scatteredInterpolant(xData, yData, zData_abs, 'natural', 'linear');
 
 % Create the new regular grid
 local.x_Grid_VectorO = linspace(min(xData), max(xData), size(local.xEast, 2));

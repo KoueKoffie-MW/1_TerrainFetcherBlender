@@ -23,6 +23,11 @@ classdef TFBConfig
         blendOffsetDist (1,1) double {mustBeGreaterThan(blendOffsetDist, 0)} = 0.000125 * 2
         Desired_res_Track (1,1) double {mustBeGreaterThan(Desired_res_Track, 0)} = 1
         
+        % --- Terrain Smoothing ---
+        upsampleMethod (1,:) char {mustBeMember(upsampleMethod, {'linear', 'cubic', 'spline', 'makima'})} = 'cubic'
+        smoothingWindow (1,1) double {mustBeInteger, mustBeGreaterThanOrEqual(smoothingWindow, 0)} = 8
+        boundaryCurvatureThreshold (1,1) double {mustBeGreaterThan(boundaryCurvatureThreshold, 0)} = 0.15
+        
         % Calculated properties (from track distance / resolution)
         numPoints_track (1,1) double = 0
         
