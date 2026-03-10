@@ -52,6 +52,9 @@ classdef TFBConfig
                 obj.RightBoundryKML = rightKML;
             end
             
+            % Resolve absolute path to the intended Output folder at the root of 1_TerrainFetcherBlender
+            obj.outputFolder = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'Output');
+            
             % Automatic derivation of the output name (removes '-inner.kml')
             obj.outputName = strrep(obj.LeftBoundryKML, '-inner.kml', '');
         end
