@@ -58,9 +58,8 @@ else
     track.roadAltGrid = (1 - t) .* track.alt_L_resampled + t .* track.alt_R_resampled;
     
     % Interpolate the road surface onto the common terrain grid
-    roadInterp = scatteredInterpolant(track.roadLonGrid(:), track.roadLatGrid(:), track.roadAltGrid(:), 'nearest', 'none');
+    roadInterp = scatteredInterpolant(track.roadLonGrid(:), track.roadLatGrid(:), track.roadAltGrid(:), 'linear', 'linear');
     roadAltOnTerrainGrid = roadInterp(terrain.commonLonGrid, terrain.commonLatGrid);
-
     
     %Visualize the Road altitude on the terrain grid
     if config.Plots_Intermediate
@@ -87,15 +86,15 @@ else
     % --- Start of distance-based blending logic ---
     disp('Calculating distance map using bwdist for smooth blending...');
     
-    % Compute Euclidean distance from the road mask in pixels
-    distPixels = bwdist(inRoad);
+    % Compute Euclidean distance from the road mask and get the nearest road pixel index
+    [~, nearestIdx] = bwdist(inRoad);
     
-    % Approximate distance in grid units (Degrees)
-    latRes = abs(terrain.commonLat(2) - terrain.commonLat(1));
-    lonRes = abs(terrain.commonLon(2) - terrain.commonLon(1));
-    meanRes = mean([latRes, lonRes]);
+    % Use the nearest index to look up the geographic coordinate of the closest road boundary
+    nearLon = terrain.commonLonGrid(nearestIdx);
+    nearLat = terrain.commonLatGrid(nearestIdx);
     
-    distDegrees = distPixels * meanRes;
+    % Compute the true geometric distance in degrees (Pythagorean)
+    distDegrees = sqrt((terrain.commonLonGrid - nearLon).^2 + (terrain.commonLatGrid - nearLat).^2);
     
     % Normalize into a weight from 0 to 1
     distanceMap = distDegrees / config.blendOffsetDist;
@@ -126,8 +125,9 @@ else
     % Fill any NaNs that might have been created during gridding
     nanIndices = isnan(combined.AltGrid);
     if any(nanIndices(:))
-       % Use nearest neighbor to fill gaps, which is more robust and faster than griddata
+       % Use nearest neighbor to fill gaps, filling horizontally then vertically
        combined.AltGrid = fillmissing(combined.AltGrid, 'nearest', 2);
+       combined.AltGrid = fillmissing(combined.AltGrid, 'nearest', 1);
     end
 end
 
